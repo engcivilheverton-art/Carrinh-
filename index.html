@@ -37,6 +37,11 @@ button.lnk{border:0;background:none;color:var(--mut);padding:4px 8px;min-height:
 .ch{width:100%;display:flex;justify-content:space-between;gap:8px;border:0;border-radius:0;background:var(--sf);font-weight:600;padding:10px 12px;text-align:left}
 .mut{color:var(--mut);font-size:14px;font-weight:400}
 .tw{overflow-x:auto;border-top:1px solid var(--line)}
+.shop-lists{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.shop-list{display:flex;width:100%;min-height:56px;align-items:center;gap:8px;padding:10px 12px;text-align:left}
+.shop-list-info{display:grid;flex:1;min-width:0;gap:4px;overflow-wrap:anywhere}
+.shop-list-info .tag{justify-self:start}
+.shop-list-action{flex:none;color:var(--acc);font-weight:600}
 table{width:100%;border-collapse:collapse;min-width:440px}
 th{font-size:12px;color:var(--mut);font-weight:600;text-align:left;padding:6px 10px;white-space:nowrap}
 td{padding:6px 10px;border-top:1px solid var(--line);vertical-align:middle}
@@ -372,7 +377,17 @@ function collab(){
   return h;
 }
 function banner(){return invites.length?`<div class="panel"><div class="row"><span class="grow">Você tem ${invites.length} convite${invites.length>1?'s':''} de lista.</span><button class="pri" data-act="tab" data-v="collab">Ver convites</button></div></div>`:''}
-function shopPick(){const ls=LS().slice().reverse();return `<p class="mut">Abra uma lista já criada para começar as compras. Para criar ou editar listas, use a aba Planejar lista.</p>`+(ls.length?`<div class="panel tw" style="padding:0"><table><tbody>${ls.map(l=>{const g=l.items.filter(got).length;return `<tr><td class="nm">${esc(l.title)}<small>${fd(l.date)}</small></td><td>${tag(l)}</td><td class="num">${g} de ${l.items.length} itens</td><td class="num">${R(sum(l.items))}</td><td class="num"><button class="pri" data-act="open" data-id="${l.id}">Abrir</button></td></tr>`}).join('')}</tbody></table></div>`:`<p class="mut">Nenhuma lista criada ainda.</p><button data-act="tab" data-v="plan">Ir para Planejar lista</button>`)}
+function shopPick(){
+  const ls=LS().slice().reverse();
+  if(!ls.length)return '<p class="mut">Nenhuma lista criada ainda.</p><button data-act="tab" data-v="plan">Ir para Planejar lista</button>';
+  return `<p class="mut">Toque em uma lista para começar as compras.</p><ul class="shop-lists">${ls.map(l=>{
+    const picked=l.items.filter(got).length;
+    return `<li><button type="button" class="shop-list" data-act="open" data-id="${l.id}">
+      <span class="shop-list-info"><strong>${esc(l.title)}</strong><span class="mut">${fd(l.date)} · ${picked} de ${l.items.length} itens · ${R(sum(l.items))}</span>${tag(l)}</span>
+      <span class="shop-list-action">Abrir</span>
+    </button></li>`;
+  }).join('')}</ul>`;
+}
 function shop(){if(!ui.shopOpen)return shopPick();const l=curL();return `<div class="row" style="margin-bottom:8px"><p class="mut grow" style="margin:0"><b>${esc(l.title)}</b> · ${fd(l.date)}. Digite o valor unitário ao colocar no carrinho: a linha fica marcada sozinha.</p><button data-act="close">Trocar lista</button></div>`+`<div class="panel"><div class="row"><input type="text" id="sq" class="grow" placeholder="Buscar item na lista…" value="${esc(ui.q)}" aria-label="Buscar item" autocomplete="off"><button id="clr" class="lnk" data-act="clrq"${ui.q?'':' hidden'}>Limpar</button></div></div>`+addForm()+'<div id="lst">'+cats('shop')+'</div>'+`<div class="bar"><span id="bc"></span><b id="bt"></b></div>`}
 
 /* ---------- produtos ---------- */
@@ -490,7 +505,7 @@ document.addEventListener('click',e=>{
   else if(a==='ask'){ui.ask=b.dataset.k}
   else if(a==='do'){doAct(b.dataset.k)}
   else if(a==='gran'){ui.gran=b.dataset.v}
-  else if(a==='open'){st.cur=id;ui.shopOpen=true;ui.q='';ui.note=null;save()}
+  else if(a==='open'){st.cur=id;ui.shopOpen=true;ui.q='';ui.note=null;window.scrollTo(0,0)}
   else if(a==='close'){ui.shopOpen=false;ui.q='';ui.note=null}
   else if(a==='openp'){st.cur=id;ui.planOpen=true;ui.note=null;ui.ask='';save()}
   else if(a==='closep'){ui.planOpen=false;ui.note=null;ui.ask=''}
